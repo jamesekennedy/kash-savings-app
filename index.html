@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Compound Interest Calculator</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
+        rel="stylesheet" />
+
+
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24
+        }
+
+        body {
+            min-height: max(884px, 100dvh);
+        }
+    </style>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#4A90E2",
+                        "secondary": "#50E3C2",
+                        "background-light": "#F8F9FA",
+                        "background-dark": "#1a1c1e",
+                        "text-light": "#343A40",
+                        "text-dark": "#E9ECEF",
+                        "input-light": "#E9ECEF",
+                        "input-dark": "#2c2e30",
+                        "border-light": "#dee2e6",
+                        "border-dark": "#495057",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: { "DEFAULT": "0.5rem", "lg": "0.75rem", "xl": "1rem", "full": "9999px" },
+                },
+            },
+        }
+    </script>
+</head>
+
+<body
+    class="font-display bg-background-light dark:bg-background-dark text-text-light dark:text-text-dark transition-colors duration-200">
+    <div class="relative flex h-auto min-h-screen w-full flex-col group/design-root overflow-x-hidden">
+
+        <header
+            class="flex items-center bg-background-light dark:bg-background-dark p-4 pb-2 justify-between sticky top-0 z-10">
+            <div class="flex size-12 shrink-0 items-center"></div>
+            <h1 class="text-lg font-bold leading-tight tracking-tight flex-1 text-center">Child Savings Calculator</h1>
+            <div class="flex w-12 items-center justify-end">
+                <button onclick="toggleDarkMode()"
+                    class="flex cursor-pointer items-center justify-center rounded-full h-10 w-10 hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
+                    <span id="theme-icon" class="material-symbols-outlined">light_mode</span>
+                </button>
+            </div>
+        </header>
+
+        <main class="flex flex-col gap-4 px-4 pb-8 max-w-4xl mx-auto w-full">
+
+            <section class="flex flex-col gap-4">
+                <h2 class="text-xl font-bold leading-tight tracking-tight pt-4">Plan Your Savings</h2>
+                <div
+                    class="flex flex-col gap-4 bg-white dark:bg-input-dark/50 rounded-xl p-4 border border-border-light dark:border-border-dark shadow-sm">
+
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <label class="flex flex-col min-w-40 flex-1">
+                            <p class="text-sm font-medium leading-normal pb-2">Initial Deposit</p>
+                            <div class="relative">
+                                <span
+                                    class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 opacity-60">€</span>
+                                <input id="initialDeposit"
+                                    class="form-input flex w-full min-w-0 flex-1 rounded-lg focus:ring-2 focus:ring-primary/50 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-gray-900 border-none bg-input-light dark:bg-input-dark h-14 pl-7 p-4 text-base font-normal transition-all duration-200"
+                                    placeholder="1000" type="number" value="500" oninput="calculate()" min="0" />
+                            </div>
+                        </label>
+                        <label class="flex flex-col min-w-40 flex-1">
+                            <p class="text-sm font-medium leading-normal pb-2">Kids Current Age</p>
+                            <div class="relative">
+                                <input id="ageInput"
+                                    class="form-input flex w-full min-w-0 flex-1 rounded-lg focus:ring-2 focus:ring-primary/50 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-gray-900 border-none bg-input-light dark:bg-input-dark h-14 p-4 text-base font-normal transition-all duration-200"
+                                    type="number" value="10" oninput="calculate()" min="0" max="18" />
+                                <span
+                                    class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 opacity-60">years
+                                    old</span>
+                            </div>
+                        </label>
+                    </div>
+
+                    <div class="pt-4">
+                        <h3 class="text-base font-semibold leading-tight tracking-tight">Contributors</h3>
+                        <div id="contributorsContainer" class="flex flex-col gap-4 pt-3">
+                            <!-- Contributor cards will be injected here -->
+                        </div>
+                        <button onclick="addContributor()"
+                            class="mt-3 flex w-full cursor-pointer items-center justify-center overflow-hidden rounded-lg h-11 bg-input-light dark:bg-input-dark/80 gap-2 text-sm font-semibold leading-normal tracking-wide hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
+                            <span class="material-symbols-outlined text-lg">add</span>
+                            Add Contributor
+                        </button>
+                    </div>
+
+
+                    <div class="flex flex-col pt-2">
+                        <div class="flex justify-between items-baseline pb-2">
+                            <p class="text-sm font-medium leading-normal">Annual Interest Rate</p>
+                            <p class="text-primary text-lg font-bold"><span id="rateDisplay">5</span>%</p>
+                        </div>
+                        <div class="relative flex items-center">
+                            <input id="rateInput"
+                                class="w-full h-2 bg-input-light dark:bg-input-dark rounded-full appearance-none cursor-pointer accent-primary"
+                                max="20" min="1" step="0.1" type="range" value="5" oninput="updateRate(this.value)" />
+                        </div>
+                        <div class="flex justify-between text-xs opacity-60 pt-1">
+                            <span>1%</span>
+                            <span>20%</span>
+                        </div>
+                    </div>
+
+
+                </div>
+            </section>
+
+
+
+            <section id="savingsGrowthSection" class="flex flex-col gap-4">
+                <h2 class="text-xl font-bold leading-tight tracking-tight pt-4">Your Savings Growth</h2>
+                <div
+                    class="flex flex-col gap-4 bg-white dark:bg-input-dark/50 rounded-xl p-4 border border-border-light dark:border-border-dark shadow-sm">
+
+
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pb-4">
+                        <div
+                            class="flex items-center gap-3 p-3 rounded-lg border border-border-light dark:border-border-dark bg-white dark:bg-transparent">
+                            <div
+                                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-100 dark:bg-blue-900/50">
+                                <span
+                                    class="material-symbols-outlined text-blue-600 dark:text-blue-400">account_balance_wallet</span>
+                            </div>
+                            <div>
+                                <p class="text-sm opacity-80">Total You Contributed</p>
+                                <p class="font-bold text-xl bg-gradient-to-r from-blue-600 to-cyan-500 bg-clip-text text-transparent"
+                                    id="resultPrincipal">$0</p>
+                            </div>
+                        </div>
+                        <div
+                            class="flex items-center gap-3 p-3 rounded-lg border border-border-light dark:border-border-dark bg-white dark:bg-transparent">
+                            <div
+                                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-secondary/20 dark:bg-secondary/30">
+                                <span
+                                    class="material-symbols-outlined text-emerald-600 dark:text-secondary">trending_up</span>
+                            </div>
+                            <div>
+                                <p class="text-sm opacity-80">Total Interest Earned</p>
+                                <p class="font-bold text-xl bg-gradient-to-r from-emerald-500 to-teal-400 bg-clip-text text-transparent"
+                                    id="resultInterest">$0</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="milestonesContainer" class="contents">
+                        <!-- Milestones will be injected here -->
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        let contributors = [];
+
+        let nextContributorId = 0;
+        let previousMilestoneAmounts = {};
+
+        // Formatter for Currency
+        const formatter = new Intl.NumberFormat('en-IE', {
+            style: 'currency',
+            currency: 'EUR',
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 0,
+        });
+
+        // Compact Formatter for Mobile Shelf
+        const compactFormatter = new Intl.NumberFormat('en-IE', {
+            style: 'currency',
+            currency: 'EUR',
+            notation: "compact",
+            compactDisplay: "short",
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 1,
+        });
+
+        // Utility functions for local storage
+        function setLocalStorage(key, value) {
+            try {
+                localStorage.setItem(key, value);
+            } catch (e) {
+                console.warn('localStorage set failed:', e);
+            }
+        }
+
+        function getLocalStorage(key) {
+            try {
+                return localStorage.getItem(key);
+            } catch (e) {
+                console.warn('localStorage get failed:', e);
+                return null;
+            }
+        }
+
+        function addContributor(contribution = 3000, years = 10) {
+            contributors.push({ id: nextContributorId, contribution, years });
+            nextContributorId++;
+            renderContributors();
+            calculate();
+        }
+
+        function removeContributor(id) {
+            contributors = contributors.filter(c => c.id !== id);
+            renderContributors();
+            calculate();
+        }
+
+        function updateContributor(id, field, value) {
+            const contributor = contributors.find(c => c.id === id);
+            if (contributor) {
+                contributor[field] = value;
+            }
+            calculate();
+        }
+
+        function renderContributors() {
+            const container = document.getElementById('contributorsContainer');
+            container.innerHTML = '';
+            contributors.forEach((c, index) => {
+                const card = document.createElement('div');
+                card.className = 'flex flex-col gap-4 p-4 rounded-lg bg-input-light/50 dark:bg-input-dark/50 border border-border-light dark:border-border-dark';
+                card.innerHTML = `
+                <div class="flex justify-between items-center">
+                    <p class="font-semibold">Contributor ${index + 1}</p>
+                    <button onclick="removeContributor(${c.id})" class="flex cursor-pointer items-center justify-center rounded-full h-8 w-8 hover:bg-black/10 dark:hover:bg-white/10 transition-colors">
+                        <span class="material-symbols-outlined text-lg">delete</span>
+                    </button>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <label class="flex flex-col min-w-40 flex-1">
+                        <p class="text-sm font-medium leading-normal pb-2">Annual Contribution</p>
+                        <div class="relative">
+                            <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 opacity-60">€</span>
+                            <input class="form-input flex w-full min-w-0 flex-1 rounded-lg focus:ring-2 focus:ring-primary/50 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-gray-900 border-none bg-white dark:bg-input-dark h-14 pl-7 p-4 text-base font-normal transition-all duration-200" type="number" value="${c.contribution}" oninput="updateContributor(${c.id}, 'contribution', parseFloat(this.value) || 0)" min="0">
+                        </div>
+                    </label>
+                    <label class="flex flex-col min-w-40 flex-1">
+                        <p class="text-sm font-medium leading-normal pb-2">Contribution Years</p>
+                        <div class="relative">
+                            <input class="form-input flex w-full min-w-0 flex-1 rounded-lg focus:ring-2 focus:ring-primary/50 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-gray-900 border-none bg-white dark:bg-input-dark h-14 p-4 text-base font-normal transition-all duration-200" type="number" value="${c.years}" oninput="updateContributor(${c.id}, 'years', parseInt(this.value) || 0)" min="0">
+                             <span class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 opacity-60">years</span>
+                        </div>
+                    </label>
+                </div>
+            `;
+                container.appendChild(card);
+            });
+        }
+
+        function toggleDarkMode() {
+            const htmlEl = document.documentElement;
+            htmlEl.classList.toggle('dark');
+
+            const isDark = htmlEl.classList.contains('dark');
+            const iconEl = document.getElementById('theme-icon');
+            iconEl.innerText = isDark ? 'dark_mode' : 'light_mode';
+
+            // Persist theme preference to local storage
+            setLocalStorage('darkmode', isDark ? 'dark' : 'light');
+
+
+            calculate();
+        }
+
+        // Helper: Update Rate Display
+        function updateRate(val) {
+            document.getElementById('rateDisplay').innerText = val;
+            calculate();
+        }
+
+
+
+        // Main Calculation Function
+        function calculate() {
+            // Guard against running before DOM is ready
+            if (!document.getElementById('initialDeposit')) return;
+
+            const initial = parseFloat(document.getElementById('initialDeposit').value) || 0;
+            const currentAge = parseInt(document.getElementById('ageInput').value) || 10;
+            const annualRate = parseFloat(document.getElementById('rateInput').value) / 100 || 0.05;
+            const monthlyRate = annualRate / 12;
+
+            // Calculate Milestones
+            const milestoneAges = [
+                { label: '1st House', age: 25 },
+                { label: 'Forever Home', age: 35 },
+                { label: 'Early Retirement', age: 55 },
+                { label: 'Retirement', age: 65 }
+            ];
+
+            const milestones = milestoneAges.map(m => {
+                let mBalance = initial;
+                const yearsToGrow = m.age - currentAge;
+
+                if (yearsToGrow <= 0) {
+                    return { ...m, year: 0, amount: initial }; // Or handle as 0 growth/invalid
+                }
+
+                for (let year = 0; year < yearsToGrow; year++) {
+                    let yearAnnualContribution = 0;
+                    contributors.forEach(c => {
+                        // Check if contributor is still contributing in this relative year
+                        if (year < c.years) {
+                            yearAnnualContribution += c.contribution;
+                        }
+                    });
+                    const monthlyContribution = yearAnnualContribution / 12;
+
+                    for (let m = 0; m < 12; m++) {
+                        mBalance = (mBalance * (1 + monthlyRate)) + monthlyContribution;
+                    }
+                }
+                return { ...m, year: yearsToGrow, amount: mBalance };
+            });
+
+            // Calculate Totals for Max Duration (Retirement at 65)
+            // This is for the "Total You Contributed" and "Total Interest Earned" stats
+            const maxAge = 65;
+            const totalYears = maxAge - currentAge;
+            let finalBalance = initial;
+            let totalPrincipal = initial;
+
+            if (totalYears > 0) {
+                for (let year = 0; year < totalYears; year++) {
+                    let yearAnnualContribution = 0;
+                    contributors.forEach(c => {
+                        if (year < c.years) {
+                            yearAnnualContribution += c.contribution;
+                        }
+                    });
+                    const monthlyContribution = yearAnnualContribution / 12;
+
+                    for (let m = 0; m < 12; m++) {
+                        finalBalance = (finalBalance * (1 + monthlyRate)) + monthlyContribution;
+                        totalPrincipal += monthlyContribution;
+                    }
+                }
+            }
+
+
+            // document.getElementById('resultTotal').innerText = formatter.format(finalBalance); // Removed
+
+            // Animate Totals
+            animateValue("resultPrincipal", totalPrincipal, formatter);
+            animateValue("resultInterest", finalBalance - totalPrincipal, formatter);
+
+            renderMilestones(milestones, currentAge);
+        }
+
+        // Simple Animation Helper
+        const previousValues = {};
+        function animateValue(id, endValue, formatter) {
+            const obj = document.getElementById(id);
+            if (!obj) return;
+
+            const startValue = previousValues[id] || 0;
+            if (startValue === endValue) {
+                obj.innerText = formatter.format(endValue);
+                return;
+            }
+
+            previousValues[id] = endValue;
+
+            // For very frequent updates (oninput), instant update is often better feel than laggy animation.
+            // But let's do a very quick transition if the jump is large, or just update.
+            // Actually, for a calculator, instant feedback is usually preferred. 
+            // Let's just update text but maybe add a small scale pop effect?
+            // Let's stick to text update for responsiveness, but use the gradient text we added.
+            obj.innerText = formatter.format(endValue);
+        }
+
+        function renderMilestones(milestones) {
+            const container = document.getElementById('milestonesContainer');
+
+            // Check if we need to build the initial structure
+            if (!document.getElementById('desktop-grid')) {
+                container.innerHTML = '';
+
+                const icons = {
+                    '1st House': 'home',
+                    'Forever Home': 'cottage',
+                    'Early Retirement': 'flight_takeoff',
+                    'Retirement': 'elderly'
+                };
+
+                // Desktop Grid Container
+                const desktopGrid = document.createElement('div');
+                desktopGrid.id = 'desktop-grid';
+                desktopGrid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-4';
+
+                // Mobile Shelf Container (Glassmorphism)
+                const mobileShelf = document.createElement('div');
+                mobileShelf.id = 'mobileShelf';
+                mobileShelf.className = 'sm:hidden fixed bottom-0 left-0 right-0 bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border-t border-border-light dark:border-border-dark p-2 pb-safe z-50 grid grid-cols-4 gap-1 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)] transition-transform duration-300 ease-in-out transform translate-y-0';
+
+                milestones.forEach((m, index) => {
+                    // Desktop Card
+                    const card = document.createElement('div');
+                    card.className = 'flex flex-col gap-2 p-4 rounded-lg bg-input-light dark:bg-input-dark border border-border-light dark:border-border-dark';
+                    card.innerHTML = `
+                    <div class="flex items-center gap-2 text-primary dark:text-secondary">
+                        <span class="material-symbols-outlined">${icons[m.label] || 'flag'}</span>
+                        <p class="text-sm font-semibold uppercase tracking-wider">${m.label}</p>
+                    </div>
+                    <div class="flex flex-col">
+                        <p id="d-meta-${index}" class="text-xs opacity-60">Age ${m.age} (Year ${m.year})</p>
+                        <p id="d-val-${index}" class="text-2xl font-bold tracking-tight transition-colors duration-300">${formatter.format(m.amount)}</p>
+                        <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-1.5 mt-3 overflow-hidden">
+                            <div id="d-prog-${index}" class="bg-primary h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+                `;
+                    desktopGrid.appendChild(card);
+
+                    // Mobile Shelf Item
+                    const shelfItem = document.createElement('div');
+                    shelfItem.className = 'flex flex-col items-center justify-center text-center p-1';
+                    shelfItem.innerHTML = `
+                        <span class="material-symbols-outlined text-primary dark:text-secondary text-xl mb-0.5">${icons[m.label] || 'flag'}</span>
+                        <p class="text-[10px] leading-tight font-medium opacity-80 truncate w-full">${m.label}</p>
+                        <p id="m-val-${index}" class="text-xs font-bold tracking-tight text-text-light dark:text-text-dark transition-colors duration-300">${compactFormatter.format(m.amount)}</p>
+                    `;
+                    mobileShelf.appendChild(shelfItem);
+                });
+
+                container.appendChild(desktopGrid);
+                container.appendChild(mobileShelf);
+            }
+
+            // Update Values
+            milestones.forEach((m, index) => {
+                const prev = previousMilestoneAmounts[m.label] || 0;
+                const current = m.amount;
+
+                // Update Desktop
+                const dVal = document.getElementById(`d-val-${index}`);
+                const dMeta = document.getElementById(`d-meta-${index}`);
+                const dProg = document.getElementById(`d-prog-${index}`);
+
+                if (dMeta) dMeta.innerText = `Age ${m.age} (Year ${m.year})`;
+                if (dProg) dProg.style.width = `${Math.min(100, Math.max(5, (m.year / (65 - 10)) * 100))}%`;
+
+                // Update Mobile
+                const mVal = document.getElementById(`m-val-${index}`);
+
+                // Animation & Flash Logic
+                if (prev !== current) {
+                    const isUp = current > prev;
+                    // Use !important to override default text colors (especially on mobile shelf)
+                    const colorClass = isUp ? '!text-green-500' : '!text-red-500';
+
+                    // Animate Numbers
+                    animateNumber(dVal, prev, current, formatter);
+                    animateNumber(mVal, prev, current, compactFormatter);
+
+                    // Flash Colors
+                    if (dVal) flashElement(dVal, colorClass);
+                    if (mVal) flashElement(mVal, colorClass);
+                } else if (prev === 0 && current !== 0) {
+                    // Initial load or from 0
+                    if (dVal) dVal.innerText = formatter.format(current);
+                    if (mVal) mVal.innerText = compactFormatter.format(current);
+                }
+
+                previousMilestoneAmounts[m.label] = current;
+            });
+        }
+
+        function flashElement(el, colorClass) {
+            // Remove potential conflicting classes
+            el.classList.remove('!text-green-500', '!text-red-500');
+
+            // Force reflow to restart animation if needed
+            void el.offsetWidth;
+
+            el.classList.add(colorClass);
+
+            // Remove class after animation duration
+            setTimeout(() => {
+                el.classList.remove(colorClass);
+            }, 500);
+        }
+
+        function animateNumber(el, start, end, fmt) {
+            if (!el) return;
+            const duration = 500;
+            const startTime = performance.now();
+
+            function update(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+
+                // Ease out quart
+                const ease = 1 - Math.pow(1 - progress, 4);
+
+                const currentVal = start + (end - start) * ease;
+                el.innerText = fmt.format(currentVal);
+
+                if (progress < 1) {
+                    requestAnimationFrame(update);
+                }
+            }
+            requestAnimationFrame(update);
+        }
+
+        // Initialize on load
+        window.onload = () => {
+            // Load theme preference from local storage
+            const storedTheme = getLocalStorage('darkmode');
+            if (storedTheme === 'dark') {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+
+            // Set initial theme icon based on loaded preference
+            const isDark = document.documentElement.classList.contains('dark');
+            document.getElementById('theme-icon').innerText = isDark ? 'dark_mode' : 'light_mode';
+
+            addContributor(); // Add one contributor by default
+
+            // Scroll Listener for Mobile Shelf
+            window.addEventListener('scroll', handleScroll);
+        };
+
+        function handleScroll() {
+            const shelf = document.getElementById('mobileShelf');
+            const section = document.getElementById('savingsGrowthSection');
+            if (!shelf || !section) return;
+
+            // Check if the "Your Savings Growth" section is entering the viewport
+            const rect = section.getBoundingClientRect();
+            const windowHeight = window.innerHeight;
+
+            // If the top of the section is visible (or about to be), hide the shelf
+            // We use a small offset (e.g., 100px) so it slides away just as the user sees the new section
+            if (rect.top <= windowHeight - 50) {
+                // Hide shelf (slide down)
+                shelf.classList.add('translate-y-full');
+            } else {
+                // Show shelf (slide up)
+                shelf.classList.remove('translate-y-full');
+            }
+        }
+    </script>
+</body>
+
+</html>
